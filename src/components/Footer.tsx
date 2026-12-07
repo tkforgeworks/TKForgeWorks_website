@@ -142,6 +142,12 @@ export default function Footer() {
             >
               Privacy
             </Link>
+            <Link
+              href="/terms"
+              className="font-sans text-sm font-medium text-text-secondary no-underline transition-colors hover:text-purple-primary"
+            >
+              Terms
+            </Link>
             <CookieSettingsButton className="cursor-pointer font-sans text-sm font-medium text-text-secondary transition-colors hover:text-purple-primary" />
           </nav>
         </div>

@@ -228,10 +228,11 @@ Include whatever context, technical details, or narrative you want.
 
 ## Editing Static Pages
 
-The About and FAQ pages pull content from markdown files in `content/pages/`. Edit them directly:
+The About, FAQ and Terms of Service pages pull content from markdown files in `content/pages/`. Edit them directly:
 
 - **About page**: `content/pages/about.md` (renders at `/about`)
 - **FAQ page**: `content/pages/faq.md` (renders at `/faq`)
+- **Terms of Service**: `content/pages/terms.md` (renders at `/terms`). One set of Terms covers every app, game and the website, and each store listing links here. Change `effectiveDate` in its frontmatter whenever the text changes; the page shows it as "Effective".
 
 The Contact page (`/contact`) is currently hardcoded in `src/app/contact/page.tsx` — editing it requires changing the React component directly. The business details it shows (legal name, mailing address, email) come from `src/lib/site.ts`, which also feeds the footer and the Organization structured data — update them there.
 

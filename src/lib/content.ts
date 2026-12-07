@@ -55,6 +55,13 @@ export interface PageFrontmatter {
   metaDescription?: string;
 }
 
+// content/pages/terms.md: the one Terms of Service for every app and the
+// site (Play Console's per-app ToS link points at /terms/).
+export interface TermsFrontmatter extends PageFrontmatter {
+  /** YYYY-MM-DD the current Terms took effect; shown on the page. */
+  effectiveDate: string;
+}
+
 // Per-app privacy policies (Google Play and the apps' About screens link to
 // /privacy/<app-slug>/). Plain, dated policy text, not marketing copy.
 export interface PrivacyFrontmatter {
