@@ -17,7 +17,7 @@ const CONSENT_COUNTRIES = new Set([
 ]);
 
 const STORAGE_KEY = "analytics-consent";
-const NO_ANALYTICS_PREFIX = "/apps/";
+const NO_ANALYTICS_PREFIXES = ["/apps/", "/requests"];
 const OPEN_EVENT = "open-consent-settings";
 
 type Choice = "granted" | "denied";
@@ -78,8 +78,10 @@ export default function AnalyticsConsent({ gaId }: { gaId: string }) {
   useEffect(() => {
     // The app hand-off pages (/apps/<slug>/auth/) receive one-time sign-in
     // codes in their URL. Nothing on them is worth measuring, and a page
-    // view would send that URL to Google, so analytics stays off there.
-    if (window.location.pathname.startsWith(NO_ANALYTICS_PREFIX)) return;
+    // view would send that URL to Google, so analytics stays off there. The
+    // request form is unlisted, so its address isn't sent either.
+    const { pathname } = window.location;
+    if (NO_ANALYTICS_PREFIXES.some((p) => pathname.startsWith(p))) return;
 
     let cancelled = false;
     const stored = readStoredChoice();

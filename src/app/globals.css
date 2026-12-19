@@ -163,6 +163,11 @@ h1, h2, h3, h4, h5, h6 {
   line-height: 1.3;
 }
 
+/* Browser-drawn parts of the date field (calendar icon, picker) follow the theme. */
+.dark input[type="date"] {
+  color-scheme: dark;
+}
+
 code {
   font-family: var(--font-code);
   font-size: var(--fs-code-inl);

@@ -20,7 +20,7 @@ npm run lint      # Run ESLint
 - **Content**: Markdown files with YAML frontmatter (parsed by gray-matter, rendered by remark)
 - **Fonts**: Poppins (headers), Source Serif 4 (body), JetBrains Mono (code)
 - **Deployment**: Cloudflare Pages (static output from `out/` directory)
-- **Server code**: Cloudflare Pages Functions in `functions/` (the app feedback relay and the account-deletion relay)
+- **Server code**: Cloudflare Pages Functions in `functions/` (the app feedback relay, the account-deletion relay and the request form)
 
 ---
 
@@ -289,6 +289,26 @@ Google Play requires a web page where a user can ask for their account to be del
 
 ---
 
+## Request Form
+
+`/requests/` is a form where people with an access code ask for apps and changes. It posts to `functions/api/requests.ts` at `/api/requests`, which checks the code and files one Jira ticket: the request's name is the summary, everything else goes in the description, and the submitter sees the ticket key. The choices and length limits live in `src/lib/request-form.ts`, shared by the page and the Function.
+
+**The page is unlisted.** Nothing links to it, it is `noindex`, and it is left out of the sitemap and Google Analytics. Keep it out of `robots.txt`, which would advertise the address. None of that is protection, and this repository is public; the access code is what keeps strangers out.
+
+- **Secrets and variables**, set in Cloudflare → Workers & Pages → `tkforgeworks-website` → Settings → Variables and Secrets, for both Production and Preview. A change applies from the next deployment:
+  - `REQUEST_ACCESS_CODES` (secret): the accepted codes as `name=code` pairs, separated by commas or new lines, e.g. `shared=<code>`. The ticket records the name of the code used. Codes must be at least 16 characters and contain no comma; make them random, e.g. `openssl rand -hex 16`. Shorter or unnamed ones are ignored, and with no usable code the form is closed.
+  - `JIRA_API_TOKEN` (secret): an API token (not OAuth 2.0) for the Atlassian service account, with the `write:jira-work` scope. The account needs permission to create tickets in the target project and should have no access to others. Tokens expire after at most a year; once one does, submissions fail with "nothing was filed" and Jira's answer is in the Function's logs.
+  - `JIRA_CLOUD_ID` (plain text): the Atlassian site's cloud id, shown at `https://tkforgeworks.atlassian.net/_edge/tenant_info`.
+  - `JIRA_PROJECT_KEY` (plain text): the project tickets are filed in, currently `REQ`.
+  - `JIRA_ISSUE_TYPE` (plain text, optional): defaults to `Task`.
+- **Changing the target project**: give the service account access to the new project, change `JIRA_PROJECT_KEY` and redeploy. The new project needs the issue type above and no other required fields.
+- **Giving people their own codes**: add a pair per person, e.g. `shared=<code>,sam=<code>`. Remove a pair to revoke it. No code change is needed.
+- **Responses**: `200 {ok:true,key}`, `400 {error:"invalid",field}`, `403 {error:"code"}`, `405`, `413`, `415`, `502 {error:"refused"}` (Jira said no, nothing filed), `502 {error:"uncertain"}` (no clear answer, the ticket may exist), `503 {error:"unavailable"}` (a variable is missing).
+- **Previews** file real tickets, labelled `preview` as well as `intake-form`. The public production copy at `tkforgeworks-website.pages.dev` answers `404`, because the rate limit below doesn't cover it.
+- **Rate limit**: `/api/requests` belongs in the Cloudflare WAF rate-limiting rule that covers the other two Functions (the Free plan allows one rule).
+
+---
+
 ## App Links (Android)
 
 Apps built on `forge_core` send their Supabase confirmation and password-reset mails back to `https://tkforgeworks.com/apps/<slug>/auth/` instead of a custom URL scheme, so Android hands the link straight to the app with nothing left behind in the mail client's browser. Two pieces make that work:
@@ -453,7 +473,7 @@ def hello():
 
 ```
 ├── content/                  # Markdown content (blog, projects, pages)
-├── functions/api/            # Pages Functions: feedback relay, account-deletion relay (see above)
+├── functions/api/            # Pages Functions: feedback relay, account-deletion relay, request form (see above)
 ├── public/images/            # Static images referenced by content
 ├── src/
 │   ├── app/                  # Next.js App Router pages
@@ -465,14 +485,16 @@ def hello():
 │   │   ├── faq/page.tsx      # FAQ (reads content/pages/faq.md)
 │   │   ├── projects/         # Projects listing, [slug] detail and per-project feeds
 │   │   ├── privacy/          # [slug] policies from content/, <app>/delete-account/ pages
+│   │   ├── requests/page.tsx # Request form (unlisted, needs an access code)
 │   │   ├── not-found.tsx     # Custom 404 (exported as out/404.html)
 │   │   ├── feed.xml/route.ts # Site-wide RSS feed of published posts
 │   │   ├── sitemap.ts        # sitemap.xml, built from content/
 │   │   └── robots.ts         # robots.txt
-│   ├── components/           # Header, Footer, PostList, TagList, RssLink, DeleteAccountForm, theme and JSON-LD components
+│   ├── components/           # Header, Footer, PostList, TagList, RssLink, DeleteAccountForm, RequestForm, theme and JSON-LD components
 │   └── lib/
 │       ├── content.ts        # Content loading and checks, tags, posts, markdown parsing
 │       ├── feed.ts           # Shared RSS builder and feed/tag URL helpers
+│       ├── request-form.ts   # Request form choices and limits, shared with its Function
 │       ├── site.ts           # Site URL, name, author and social profile constants
 │       └── seo.ts            # Open Graph, alternates and JSON-LD helpers
 ├── scripts/og/               # Source SVG for the social sharing image
