@@ -50,7 +50,9 @@ interface Context {
 const PAGES_HOST = "tkforgeworks-website.pages.dev";
 
 const MAX_BODY_BYTES = 64 * 1024;
-const MIN_CODE_LENGTH = 16;
+// Short enough to type on a phone. Guessing is held back by the zone's rate
+// limit on this path, so codes this short must be random, not words.
+const MIN_CODE_LENGTH = 8;
 const JIRA_TIMEOUT_MS = 15_000;
 
 interface AccessCode {
